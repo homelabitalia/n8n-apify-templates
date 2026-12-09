@@ -1,0 +1,133 @@
+{
+  "name": "PagineGialle: lista aziende in Google Sheets",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c1",
+      "name": "Avvia",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/homelabitalia~paginegialle-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeout",
+              "value": "240"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"keywords\": [\n    \"idraulico\"\n  ],\n  \"locations\": [\n    \"Bergamo\"\n  ],\n  \"maxItemsPerSearch\": 50,\n  \"includeDetails\": true,\n  \"onlyWithPhone\": true,\n  \"proxy\": {\n    \"useApifyProxy\": true,\n    \"apifyProxyGroups\": [\n      \"RESIDENTIAL\"\n    ],\n    \"apifyProxyCountry\": \"IT\"\n  }\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "c2",
+      "name": "Apify: aziende PagineGialle",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "notesInFooter": true,
+      "notes": "Credenziale Header Auth: Name = Authorization, Value = Bearer <il tuo token Apify>. Modifica categoria e città nel JSON."
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({ json: r }) => ({ json: {\n  Nome: r.name,\n  Categoria: r.category,\n  Indirizzo: r.address,\n  CAP: r.postalCode,\n  Comune: r.town,\n  Provincia: r.province,\n  Telefoni: (r.phonesInternational?.length ? r.phonesInternational : r.phones || []).join(', '),\n  WhatsApp: r.whatsapp || '',\n  Email: (r.emails || []).join(', '),\n  Sito: r.websiteFromDetail || r.website || '',\n  PartitaIVA: r.vatId || '',\n  Valutazione: r.rating ?? '',\n  Recensioni: r.reviewsCount ?? '',\n  Scheda: r.detailUrl,\n} }));"
+      },
+      "id": "c3",
+      "name": "Colonne del foglio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Foglio1"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "c4",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        0
+      ],
+      "notesInFooter": true,
+      "notes": "Incolla l'URL del tuo foglio Google; la prima riga diventa l'intestazione."
+    }
+  ],
+  "connections": {
+    "Avvia": {
+      "main": [
+        [
+          {
+            "node": "Apify: aziende PagineGialle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify: aziende PagineGialle": {
+      "main": [
+        [
+          {
+            "node": "Colonne del foglio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Colonne del foglio": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

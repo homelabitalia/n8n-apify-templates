@@ -1,0 +1,54 @@
+{
+  "name": "Subito.it: nuovi annunci su Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "minutes", "minutesInterval": 10 } ] }
+      },
+      "id": "a1",
+      "name": "Ogni 10 minuti",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/homelabitalia~subito-it-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [ { "name": "timeout", "value": "240" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"searchQueries\": [\"iphone 15\"],\n  \"region\": \"\",\n  \"maxPrice\": 600,\n  \"maxItems\": 30,\n  \"monitorNewOnly\": true\n}",
+        "options": { "timeout": 300000 }
+      },
+      "id": "a2",
+      "name": "Apify: annunci nuovi Subito",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "notesInFooter": true,
+      "notes": "Credenziale Header Auth: Name = Authorization, Value = Bearer <il tuo token Apify>. Modifica ricerca, regione e prezzo nel JSON."
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID || 'INSERISCI_CHAT_ID' }}",
+        "text": "={{ '🆕 ' + $json.title + '\\n💶 ' + ($json.price ?? 'n.d.') + ' €\\n📍 ' + ($json.town || '') + ' ' + ($json.provinceCode ? '(' + $json.provinceCode + ')' : '') + '\\n' + $json.url }}",
+        "additionalFields": { "disable_web_page_preview": false }
+      },
+      "id": "a3",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "Ogni 10 minuti": { "main": [ [ { "node": "Apify: annunci nuovi Subito", "type": "main", "index": 0 } ] ] },
+    "Apify: annunci nuovi Subito": { "main": [ [ { "node": "Telegram", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
