@@ -33,6 +33,8 @@ Every Actor below accepts a JSON input and can be called from n8n with the same 
 | [paginegialle-scraper](https://apify.com/homelabitalia/paginegialle-scraper) | PagineGialle.it |
 | [stepstone-scraper](https://apify.com/homelabitalia/stepstone-scraper) | StepStone DE/AT/BE, Totaljobs, CWJobs, Jobsite |
 | [jobs-ch-scraper](https://apify.com/homelabitalia/jobs-ch-scraper) | jobs.ch, jobup.ch |
+| [infojobs-scraper](https://apify.com/homelabitalia/infojobs-scraper) | InfoJobs.net (Spain) |
+| [welcome-to-the-jungle-scraper](https://apify.com/homelabitalia/welcome-to-the-jungle-scraper) | Welcome to the Jungle (FR, US, UK, ES, BE, DE, CZ) |
 | [autoscout24-scraper](https://apify.com/homelabitalia/autoscout24-scraper) | AutoScout24 |
 | [otomoto-autovit-standvirtual-scraper](https://apify.com/homelabitalia/otomoto-autovit-standvirtual-scraper) | Otomoto, Autovit, Standvirtual |
 | [kleinanzeigen-scraper](https://apify.com/homelabitalia/kleinanzeigen-scraper) | Kleinanzeigen.de |
